@@ -1,0 +1,1920 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>F1 Merch Store</title>
+  <link rel="icon" href="logo.png" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red:    #FF0000;
+      --dark:   #0a0a0a;
+      --card-bg:#141414;
+      --surface:#1c1c1c;
+      --border: #2a2a2a;
+      --text:   #f0f0f0;
+      --muted:  #888;
+      --gold:   #ffd700;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ── */
+    #cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--red); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1.5px solid rgba(225,6,0,0.5); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.12s ease-out, width 0.2s, height 0.2s;
+    }
+    body:has(button:hover) #cursor,
+    body:has(a:hover) #cursor       { width: 20px; height: 20px; background: #fff; }
+    body:has(.card:hover) #cursor-ring { width: 60px; height: 60px; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 800;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(10,10,10,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--text);
+    }
+    .nav-logo img { height: 36px; }
+    .nav-logo span { color: var(--red); }
+
+    .nav-links {
+      display: flex; gap: 28px; list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      transition: color 0.2s;
+      background: none; padding: 0;
+    }
+    .nav-links a:hover { color: var(--red); background: none; }
+
+    #cartBtn {
+      position: relative;
+      background: var(--red);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.9rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    #cartBtn:hover { background: #bf0400; transform: scale(1.04); }
+
+    #cartBadge {
+      position: absolute; top: -6px; right: -6px;
+      background: var(--gold); color: #000;
+      border-radius: 50%; width: 20px; height: 20px;
+      font-size: 0.65rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s;
+    }
+    #cartBadge.bump { animation: badge-bump 0.3s ease; }
+    @keyframes badge-bump {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.5); }
+    }
+
+    /* ── NAV ICON BUTTONS ── */
+    .nav-icon-btn {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      letter-spacing: 0.06em; cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .nav-icon-btn:hover { background: var(--red); border-color: var(--red); color: white; }
+    #loginBtn.logged-in { background: #1a3a1a; border-color: #3a7a3a; color: #6fda6f; }
+
+    /* ── SEARCH BAR ── */
+    #searchBar {
+      position: fixed; top: 64px; left: 0; right: 0;
+      background: rgba(10,10,10,0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      z-index: 790;
+      transform: translateY(-120%);
+      transition: transform 0.35s cubic-bezier(0.77,0,0.18,1);
+    }
+    #searchBar.open { transform: translateY(0); }
+    #searchInput {
+      width: 100%; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); padding: 12px 20px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem; letter-spacing: 0.05em;
+      outline: none; transition: border-color 0.2s;
+    }
+    #searchInput:focus { border-color: var(--red); }
+    #searchResults {
+      margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap;
+    }
+    .search-result-item {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; transition: border-color 0.2s;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 0.9rem;
+    }
+    .search-result-item:hover { border-color: var(--red); }
+    .search-result-item .sri-price { color: var(--red); font-weight: 700; margin-left: auto; }
+
+    /* ── AUTH MODAL ── */
+    #authOverlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 1100;
+      display: flex; align-items: flex-start; justify-content: center;
+      overflow-y: auto;                  /* overlay itself scrolls */
+      padding: 40px 16px;               /* breathing room top & bottom */
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    #authOverlay.open { opacity: 1; pointer-events: all; }
+    #authModal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%; max-width: 420px;
+      position: relative;
+      flex-shrink: 0;                   /* don't squish on small screens */
+      transform: translateY(30px) scale(0.96);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #authOverlay.open #authModal { transform: translateY(0) scale(1); }
+    .auth-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .auth-close:hover { color: var(--red); border-color: var(--red); }
+    .auth-tabs {
+      display: flex; gap: 0; margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .auth-tab {
+      flex: 1; padding: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; transition: color 0.2s;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .auth-tab.active { color: var(--red); border-bottom-color: var(--red); }
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+    .auth-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.6rem; font-weight: 900; font-style: italic;
+      text-transform: uppercase; margin-bottom: 24px;
+    }
+    .auth-title span { color: var(--red); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text); padding: 11px 14px;
+      font-family: 'Barlow', sans-serif; font-size: 0.9rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--red); }
+    .form-group input.error { border-color: #ff4444; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-error {
+      color: #ff4444; font-size: 0.75rem;
+      margin-top: 4px; display: none;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+    .form-error.show { display: block; }
+    .auth-submit {
+      width: 100%; margin-top: 8px;
+      background: var(--red); color: white; border: none;
+      padding: 14px; border-radius: 6px; cursor: pointer;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .auth-submit:hover { background: #bf0400; transform: scale(1.01); }
+    .auth-divider {
+      text-align: center; color: var(--muted);
+      font-size: 0.75rem; margin: 14px 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.1em;
+    }
+    .fav-team-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .team-chip {
+      padding: 6px 14px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      cursor: pointer; transition: all 0.2s; letter-spacing: 0.08em;
+    }
+    .team-chip.selected { background: var(--red); border-color: var(--red); color: white; }
+
+    /* ── WISHLIST PANEL ── */
+    #wishlistPanel {
+      position: fixed; right: -380px; top: 0;
+      width: 360px; height: 100%;
+      background: var(--card-bg);
+      border-left: 1px solid var(--border);
+      padding: 24px; z-index: 1000;
+      display: flex; flex-direction: column;
+      transition: right 0.4s cubic-bezier(0.77,0,0.18,1);
+    }
+    #wishlistPanel.open { right: 0; }
+    .wishlist-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .wishlist-header h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.4rem; font-weight: 800; text-transform: uppercase;
+    }
+    #wishlistItems { flex: 1; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .wishlist-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .wishlist-item-info { flex: 1; }
+    .wishlist-item-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.95rem; font-weight: 700; text-transform: uppercase;
+    }
+    .wishlist-item-price { color: var(--red); font-size: 0.85rem; font-weight: 600; }
+    .wish-add-btn {
+      background: var(--red); color: white; border: none;
+      padding: 6px 12px; border-radius: 4px; cursor: pointer;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .wish-add-btn:hover { background: #bf0400; }
+    .wish-remove-btn {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 1rem; transition: color 0.2s;
+    }
+    .wish-remove-btn:hover { color: var(--red); }
+
+    /* ── WISHLIST heart on product card ── */
+    .card-wish-btn {
+      position: absolute; top: 12px; right: 12px;
+      width: 30px; height: 30px;
+      background: rgba(0,0,0,0.6); border: 1px solid var(--border);
+      border-radius: 50%; cursor: pointer; z-index: 3;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; transition: background 0.2s, border-color 0.2s;
+    }
+    .card-wish-btn:hover, .card-wish-btn.active { background: var(--red); border-color: var(--red); }
+
+    /* ── ORDER TRACKER ── */
+    #orderTracker {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 28px; margin-top: 40px;
+    }
+    .tracker-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.2rem; font-weight: 800; text-transform: uppercase;
+      margin-bottom: 20px; letter-spacing: 0.06em;
+    }
+    .tracker-input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tracker-input {
+      flex: 1; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text); padding: 10px 14px;
+      font-family: 'Barlow', sans-serif; font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .tracker-input:focus { border-color: var(--red); }
+    .tracker-btn {
+      background: var(--red); color: white; border: none;
+      padding: 10px 20px; border-radius: 6px; cursor: pointer;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 700; text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .tracker-btn:hover { background: #bf0400; }
+    .tracker-steps {
+      display: flex; align-items: flex-start; gap: 0;
+      display: none;
+    }
+    .tracker-steps.show { display: flex; }
+    .tracker-step {
+      flex: 1; text-align: center; position: relative;
+    }
+    .tracker-step::after {
+      content: ''; position: absolute;
+      top: 14px; left: 50%; right: -50%;
+      height: 2px; background: var(--border); z-index: 0;
+    }
+    .tracker-step:last-child::after { display: none; }
+    .tracker-step.done::after { background: var(--red); }
+    .step-circle {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--border); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 8px; font-size: 0.75rem; position: relative; z-index: 1;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .tracker-step.done .step-circle { background: var(--red); border-color: var(--red); }
+    .tracker-step.active .step-circle { background: var(--surface); border-color: var(--red); animation: pulse-step 1s infinite; }
+    @keyframes pulse-step { 0%,100% { box-shadow: 0 0 0 0 rgba(225,6,0,0.5); } 50% { box-shadow: 0 0 0 6px rgba(225,6,0,0); } }
+    .step-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .tracker-step.done .step-label, .tracker-step.active .step-label { color: var(--text); }
+
+    /* ── BACK TO TOP ── */
+    #backToTop {
+      position: fixed; bottom: 30px; right: 30px;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--red); color: white; border: none;
+      font-size: 1.1rem; cursor: pointer; z-index: 700;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.3s, transform 0.3s, background 0.2s;
+      box-shadow: 0 4px 20px rgba(225,6,0,0.4);
+    }
+    #backToTop.show { opacity: 1; transform: translateY(0); }
+    #backToTop:hover { background: #bf0400; transform: translateY(-3px); }
+
+    /* ── THEME TOGGLE ── */
+    #themeToggle {
+      position: fixed; bottom: 84px; right: 30px;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); font-size: 1.1rem;
+      cursor: pointer; z-index: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    #themeToggle:hover { background: var(--red); border-color: var(--red); }
+
+    /* ── LIGHT THEME ── */
+    body.light {
+      --dark: #f4f4f4; --card-bg: #ffffff; --surface: #ececec;
+      --border: #d0d0d0; --text: #111111; --muted: #666666;
+    }
+    body.light nav { background: rgba(244,244,244,0.95); }
+    body.light .hero::before { background: rgba(244,244,244,0.5); }
+
+    /* ── PROMO BANNER ── */
+    #promoBanner {
+      background: var(--red);
+      text-align: center; padding: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      position: relative; z-index: 801;
+    }
+    #promoBanner span { opacity: 0.7; margin: 0 16px; }
+    #closeBanner {
+      position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: white;
+      cursor: pointer; font-size: 1rem; opacity: 0.7;
+    }
+    #closeBanner:hover { opacity: 1; }
+
+    /* ── NEWSLETTER ── */
+    .newsletter-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 48px;
+      text-align: center; margin: 0 40px 80px;
+    }
+    .newsletter-section h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem; font-weight: 900; font-style: italic;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .newsletter-section h2 span { color: var(--red); }
+    .newsletter-section p { color: var(--muted); margin-bottom: 24px; font-size: 0.9rem; }
+    .newsletter-row { display: flex; gap: 10px; max-width: 440px; margin: 0 auto; }
+    .newsletter-input {
+      flex: 1; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text); padding: 12px 16px;
+      font-family: 'Barlow', sans-serif; font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .newsletter-input:focus { border-color: var(--red); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 40px 60px;
+      position: relative;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 60%, rgba(225,6,0,0.12) 0%, transparent 70%),
+        url('carbon.jpg') center/cover no-repeat;
+      background-attachment: fixed;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(10,10,10,0.65);
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 900; font-style: italic;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero h1 .red { color: var(--red); }
+
+    .hero-sub {
+      font-size: 1.05rem; color: var(--muted);
+      max-width: 480px; margin: 0 auto 36px;
+      line-height: 1.6;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--red); color: white;
+      border: none; padding: 14px 32px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 4px; cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::after {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(255,255,255,0.15);
+      transform: translateX(-101%);
+      transition: transform 0.35s cubic-bezier(0.77,0,0.18,1);
+    }
+    .btn-primary:hover::after { transform: translateX(0); }
+    .btn-primary:hover { background: #bf0400; transform: translateY(-2px); box-shadow: 0 12px 30px rgba(225,6,0,0.4); }
+
+    .scroll-hint {
+      position: absolute; bottom: 30px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem; letter-spacing: 0.2em;
+      color: var(--muted); text-transform: uppercase;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .scroll-hint .arrow {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--red), transparent);
+      animation: scroll-drop 1.6s ease infinite;
+    }
+    @keyframes scroll-drop {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900; font-style: italic;
+      text-transform: uppercase; letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+    .section-title span { color: var(--red); }
+    .section-divider {
+      width: 60px; height: 3px;
+      background: var(--red);
+      margin-bottom: 40px;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 48px; align-items: center;
+    }
+    .about-text p {
+      color: #bbb; line-height: 1.8; margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+    .stat-row {
+      display: flex; gap: 32px; margin-top: 28px;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat .num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.5rem; font-weight: 900; color: var(--red);
+    }
+    .stat .label {
+      font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .about-media { position: relative; }
+    .audio-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* ── F1 CUSTOM AUDIO PLAYER ── */
+    .f1-player {
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px 14px;
+      margin-top: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* asphalt texture */
+    .f1-player::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 6px 6px;
+      pointer-events: none;
+      border-radius: 14px;
+    }
+
+    /* ── race track strip ── */
+    .f1-track-wrap {
+      position: relative;
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 8px;
+      height: 72px;          /* taller — gives room for top-down car */
+      overflow: hidden;
+      margin-bottom: 12px;
+      cursor: pointer;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    /* kerb stripes — top & bottom */
+    .f1-track-wrap::before,
+    .f1-track-wrap::after {
+      content: '';
+      position: absolute; left: 0; right: 0; height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #CC0000 0px, #CC0000 14px,
+        white   14px, white   28px
+      );
+      z-index: 2;
+    }
+    .f1-track-wrap::before { top: 0; }
+    .f1-track-wrap::after  { bottom: 0; }
+
+    /* dashed centre line */
+    .f1-road-lines {
+      position: absolute; top: 50%; left: 0; right: 0;
+      height: 2px; transform: translateY(-50%);
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.25) 0px, rgba(255,255,255,0.25) 20px,
+        transparent 20px, transparent 36px
+      );
+      z-index: 1;
+    }
+
+    /* progress fill */
+    .f1-progress-fill {
+      position: absolute; top: 0; left: 0; height: 100%;
+      background: linear-gradient(90deg, rgba(225,6,0,0.22), rgba(225,6,0,0.06));
+      pointer-events: none; z-index: 1;
+    }
+
+    /* ── heat-shimmer trail behind car ── */
+    .f1-trail {
+      position: absolute; top: 50%;
+      transform: translateY(-50%);
+      height: 22px;
+      border-radius: 0 50% 50% 0;
+      background: linear-gradient(to right, rgba(225,6,0,0.55), transparent);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.25s;
+      width: 60px;
+    }
+    .f1-player.playing .f1-trail { opacity: 1; }
+
+    /* ── car wrapper — moved by JS via transform ── */
+    .f1-car-wrap {
+      position: absolute;
+      top: 50%; left: 0;
+      transform: translate(0, -50%);
+      pointer-events: none; z-index: 10;
+      will-change: transform;           /* GPU layer — silky smooth */
+    }
+
+    /* ── TOP-DOWN F1 car SVG sizing ── */
+    .f1-car-wrap svg {
+      width: 38px; height: auto;
+      filter: drop-shadow(0 0 8px rgba(225,6,0,0.85))
+              drop-shadow(0 2px 4px rgba(0,0,0,0.9));
+      display: block;
+    }
+
+    /* subtle side-to-side sway while playing */
+    .f1-player.playing .f1-car-wrap {
+      animation: car-sway 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes car-sway {
+      from { margin-top:  2px; }
+      to   { margin-top: -2px; }
+    }
+
+    /* ── tyre smoke puffs ── */
+    .f1-smoke {
+      position: absolute; top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none; z-index: 4;
+      display: flex; flex-direction: column; gap: 5px;
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .f1-player.playing .f1-smoke { opacity: 1; }
+    .smoke-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(200,200,200,0.18);
+      animation: smoke-puff 0.7s ease-out infinite;
+    }
+    .smoke-dot:nth-child(2) { animation-delay: 0.23s; width: 5px; height: 5px; }
+    .smoke-dot:nth-child(3) { animation-delay: 0.46s; width: 4px; height: 4px; }
+    @keyframes smoke-puff {
+      0%   { transform: translateX(0)    scale(1);   opacity: 0.5; }
+      100% { transform: translateX(-22px) scale(2.2); opacity: 0;   }
+    }
+
+    /* ── controls ── */
+    .f1-controls { display: flex; align-items: center; gap: 12px; position: relative; z-index: 5; }
+    .f1-play-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--red); color: white; border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 0.9rem; flex-shrink: 0;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 0 14px rgba(225,6,0,0.4);
+    }
+    .f1-play-btn:hover { background: #bf0400; transform: scale(1.1); }
+    .f1-time {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.82rem; color: var(--muted);
+      letter-spacing: 0.06em; white-space: nowrap; flex-shrink: 0;
+    }
+    .f1-vol-wrap { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .f1-vol-icon { font-size: 0.85rem; color: var(--muted); }
+    .f1-vol-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 70px; height: 3px;
+      background: var(--border); border-radius: 2px; cursor: pointer;
+    }
+    .f1-vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px;
+      border-radius: 50%; background: var(--red); cursor: pointer;
+    }
+
+    /* ── RPM bars ── */
+    .f1-rpm-row { display: flex; align-items: center; gap: 6px; margin-top: 10px; position: relative; z-index: 5; }
+    .f1-rpm-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.6rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--muted); flex-shrink: 0;
+    }
+    .f1-rpm-bars { display: flex; gap: 3px; align-items: flex-end; }
+    .rpm-bar {
+      width: 5px; border-radius: 2px 2px 0 0;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+    .f1-player.playing .rpm-bar { background: var(--red); }
+    .f1-player.playing .rpm-bar:nth-child(1) { animation: rpm 0.55s ease infinite alternate; }
+    .f1-player.playing .rpm-bar:nth-child(2) { animation: rpm 0.42s ease infinite alternate 0.07s; }
+    .f1-player.playing .rpm-bar:nth-child(3) { animation: rpm 0.68s ease infinite alternate 0.14s; }
+    .f1-player.playing .rpm-bar:nth-child(4) { animation: rpm 0.48s ease infinite alternate 0.21s; }
+    .f1-player.playing .rpm-bar:nth-child(5) { animation: rpm 0.60s ease infinite alternate 0.10s; }
+    .f1-player.playing .rpm-bar:nth-child(6) { animation: rpm 0.50s ease infinite alternate 0.28s; }
+    .f1-player.playing .rpm-bar:nth-child(7) { animation: rpm 0.58s ease infinite alternate 0.05s; }
+    .f1-player.playing .rpm-bar:nth-child(8) { animation: rpm 0.44s ease infinite alternate 0.18s; }
+    @keyframes rpm { from { transform: scaleY(0.3); } to { transform: scaleY(1.0); } }
+
+    /* ── VIDEO ── */
+    .video-wrapper {
+      position: relative; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 0 60px rgba(225,6,0,0.25);
+      border: 1px solid var(--border);
+    }
+    .video-wrapper video {
+      width: 100%; display: block;
+    }
+    .video-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,10,10,0.7) 0%, transparent 40%);
+      display: flex; align-items: flex-end;
+      padding: 24px;
+      pointer-events: none;
+    }
+    .video-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.4rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* ── PRODUCTS ── */
+    .filter-row {
+      display: flex; gap: 12px; margin-bottom: 36px; flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--surface); color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 20px; border-radius: 20px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active { background: var(--red); color: white; border-color: var(--red); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.5), 0 0 20px rgba(225,6,0,0.15);
+      border-color: var(--red);
+    }
+
+    .card-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--red); color: white;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 3px;
+      z-index: 2;
+    }
+
+    .card-img-wrap {
+      position: relative; overflow: hidden;
+      background: #111;
+      aspect-ratio: 1;
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.4s ease;
+    }
+    .card:hover .card-img-wrap img { transform: scale(1.07); }
+
+    .card-info { padding: 16px; }
+    .card-team {
+      font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .card-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.15rem; font-weight: 700;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-price {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800; color: var(--red);
+    }
+    .add-btn {
+      background: var(--red); color: white;
+      border: none; padding: 8px 16px;
+      border-radius: 5px; cursor: pointer;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      transition: background 0.2s, transform 0.15s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .add-btn:hover { background: #bf0400; transform: scale(1.05); }
+    .add-btn:active { transform: scale(0.96); }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1c1c1c; color: var(--text);
+      border: 1px solid var(--red);
+      padding: 12px 24px; border-radius: 8px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.9rem; letter-spacing: 0.05em;
+      z-index: 2000;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+      opacity: 0;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ── SIDE CART ── */
+    #overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 900;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    #overlay.show { opacity: 1; pointer-events: all; }
+
+    #sideCart {
+      position: fixed; right: -380px; top: 0;
+      width: 360px; height: 100%;
+      background: var(--card-bg);
+      border-left: 1px solid var(--border);
+      padding: 24px;
+      transition: right 0.4s cubic-bezier(0.77,0,0.18,1);
+      z-index: 1000;
+      display: flex; flex-direction: column;
+    }
+    #sideCart.open { right: 0; }
+
+    .cart-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-header h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.4rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    #closeCart {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 50%; cursor: pointer; font-size: 1rem;
+      color: var(--muted); transition: color 0.2s, border-color 0.2s;
+    }
+    #closeCart:hover { color: var(--red); border-color: var(--red); }
+
+    #cartItems {
+      flex: 1; overflow-y: auto; list-style: none;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    #cartItems::-webkit-scrollbar { width: 4px; }
+    #cartItems::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .cart-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px;
+    }
+    .cart-item-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .cart-item-row {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .qty-controls {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .qty-btn {
+      width: 28px; height: 28px;
+      background: var(--border); color: var(--text);
+      border: none; border-radius: 4px; cursor: pointer;
+      font-size: 1rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .qty-btn:hover { background: var(--red); }
+    .qty-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700; min-width: 20px; text-align: center;
+    }
+    .item-price {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700; color: var(--red);
+    }
+    .remove-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.75rem; cursor: pointer; margin-top: 8px;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+      transition: color 0.2s;
+    }
+    .remove-btn:hover { color: var(--red); }
+
+    .cart-empty {
+      text-align: center; padding: 60px 20px;
+      color: var(--muted);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    .cart-empty .icon { font-size: 3rem; margin-bottom: 12px; }
+
+    .cart-footer {
+      padding-top: 20px; border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .cart-total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .cart-total-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);
+    }
+    .cart-total-value {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.6rem; font-weight: 900; color: var(--text);
+    }
+    .checkout-btn {
+      width: 100%;
+      background: var(--red); color: white;
+      border: none; padding: 16px;
+      border-radius: 6px; cursor: pointer;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .checkout-btn:hover { background: #bf0400; transform: scale(1.01); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem; letter-spacing: 0.1em;
+    }
+    footer span { color: var(--red); }
+
+    /* ── FADE-IN ANIMATION ── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      section { padding: 60px 20px; }
+      .about-grid { grid-template-columns: 1fr; }
+      #sideCart { width: 100%; right: -100%; }
+      #sideCart.open { right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ── PROMO BANNER ── -->
+<div id="promoBanner">
+  🏁 FREE SHIPPING on orders above ₹2,000 <span>|</span> Use code <strong>PITLANE10</strong> for 10% off <span>|</span> Limited stock on diecast models!
+  <button id="closeBanner" onclick="document.getElementById('promoBanner').style.display='none'">✕</button>
+</div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">
+    <img src="logo.png" alt="F1 Logo" onerror="this.style.display='none'">
+    <span>F1</span>&nbsp;Merch
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#store">Store</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button class="nav-icon-btn" id="searchToggleBtn" onclick="toggleSearch()" title="Search">🔍</button>
+    <button class="nav-icon-btn" id="wishlistNavBtn" onclick="toggleWishlist()" title="Wishlist">
+      ♡ <span id="wishlistCount">0</span>
+    </button>
+    <button class="nav-icon-btn" id="loginBtn" onclick="openAuth('login')">👤 Login</button>
+    <button id="cartBtn" onclick="toggleCart()">
+      🛒 Cart
+      <span id="cartBadge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── SEARCH BAR ── -->
+<div id="searchBar">
+  <input type="text" id="searchInput" placeholder="Search products — caps, hoodies, diecast..." oninput="liveSearch(this.value)">
+  <div id="searchResults"></div>
+</div>
+
+<!-- ── AUTH MODAL ── -->
+<div id="authOverlay">
+  <div id="authModal">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-panel active" id="loginPanel">
+      <div class="auth-title">Welcome <span>Back</span></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+        <div class="form-error" id="loginEmailErr">Please enter a valid email.</div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+        <div class="form-error" id="loginPassErr">Password must be at least 6 characters.</div>
+      </div>
+      <button class="auth-submit" onclick="doLogin()">Login to Your Account →</button>
+      <div class="auth-divider">Don't have an account? <a href="#" onclick="switchTab('register')" style="color:var(--red);">Register</a></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-panel" id="registerPanel">
+      <div class="auth-title">Join the <span>Grid</span></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="regFirst" placeholder="Lewis">
+          <div class="form-error" id="regFirstErr">Required.</div>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="regLast" placeholder="Hamilton">
+          <div class="form-error" id="regLastErr">Required.</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+        <div class="form-error" id="regEmailErr">Please enter a valid email.</div>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="regPhone" placeholder="+91 98765 43210">
+        <div class="form-error" id="regPhoneErr">Enter a valid phone number.</div>
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="regDob">
+      </div>
+      <div class="form-group">
+        <label>Country</label>
+        <select id="regCountry">
+          <option value="">Select country...</option>
+          <option>India</option><option>United Kingdom</option><option>Germany</option>
+          <option>Netherlands</option><option>Monaco</option><option>Australia</option>
+          <option>United States</option><option>Brazil</option><option>Japan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Favourite F1 Team</label>
+        <div class="fav-team-row">
+          <span class="team-chip" onclick="selectTeam(this)">Ferrari</span>
+          <span class="team-chip" onclick="selectTeam(this)">Mercedes</span>
+          <span class="team-chip" onclick="selectTeam(this)">Red Bull</span>
+          <span class="team-chip" onclick="selectTeam(this)">McLaren</span>
+          <span class="team-chip" onclick="selectTeam(this)">Alpine</span>
+          <span class="team-chip" onclick="selectTeam(this)">Aston Martin</span>
+        </div>
+        <input type="hidden" id="regTeam">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPass" placeholder="Min. 6 characters">
+        <div class="form-error" id="regPassErr">Password must be at least 6 characters.</div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="regPassConfirm" placeholder="Repeat password">
+        <div class="form-error" id="regPassConfirmErr">Passwords do not match.</div>
+      </div>
+      <button class="auth-submit" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── WISHLIST PANEL ── -->
+<div id="wishlistPanel">
+  <div class="wishlist-header">
+    <h2>♡ Wishlist</h2>
+    <div id="closeWishlist" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);border-radius:50%;cursor:pointer;color:var(--muted);" onclick="toggleWishlist()">✕</div>
+  </div>
+  <ul id="wishlistItems"></ul>
+</div>
+
+<!-- ── OVERLAY ── -->
+<div id="overlay" onclick="toggleCart()"></div>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Official Merchandise Store</div>
+    <h1>Feel<br>the <span class="red">Speed</span></h1>
+    <p class="hero-sub">Wear the passion of Formula 1. Official team gear, limited drops, and exclusive collections.</p>
+    <a href="#store" class="btn-primary">Shop Now →</a>
+  </div>
+  <div class="scroll-hint">
+    <div class="arrow"></div>
+    Scroll
+  </div>
+</div>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="reveal">
+    <div class="section-title">About <span>Formula 1</span></div>
+    <div class="section-divider"></div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>F1 is the pinnacle of motorsport. Formula 1 is the highest class of international, open-wheel, single-seater auto racing, sanctioned by the <strong>FIA</strong> and organized by Formula One Group.</p>
+        <p>It features 10 teams and 20 drivers competing in Grands Prix globally, with speeds exceeding <strong>370 km/h (230 mph)</strong>. The 2026 season consists of <strong>24 races</strong> from March to December.</p>
+        <p>Formula 1 is not just a race of drivers — it's a real-time engineering chess match played at over 370 km/h. Every lap is shaped by aerodynamics, tyre strategy, and split-second decisions.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="num">370+</div><div class="label">km/h top speed</div></div>
+          <div class="stat"><div class="num">24</div><div class="label">races in 2026</div></div>
+          <div class="stat"><div class="num">10</div><div class="label">constructor teams</div></div>
+        </div>
+      </div>
+      <div class="about-media">
+        <div class="audio-label">🎧 Feel the F1 sound</div>
+
+        <audio id="f1Audio"><source src="f1-og.mp3" type="audio/mpeg"></audio>
+
+        <div class="f1-player" id="f1Player">
+          <div class="f1-track-wrap" id="f1TrackWrap">
+            <div class="f1-road-lines"></div>
+            <div class="f1-progress-fill" id="f1Fill"></div>
+            <div class="f1-trail" id="f1Trail"></div>
+            <div class="f1-smoke" id="f1Exhaust">
+              <div class="smoke-dot"></div>
+              <div class="smoke-dot"></div>
+              <div class="smoke-dot"></div>
+            </div>
+            <div class="f1-car-wrap" id="f1CarWrap">
+              <!-- Bird's-eye (top-down) F1 car — nose points RIGHT (direction of travel) -->
+              <svg viewBox="0 0 100 44" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="bodyGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%"   stop-color="#ff1a1a"/>
+                    <stop offset="100%" stop-color="#880000"/>
+                  </radialGradient>
+                  <linearGradient id="cockpitGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%"   stop-color="#1a1a2e"/>
+                    <stop offset="100%" stop-color="#16213e"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- === REAR WING (left side, wide) === -->
+                <rect x="0" y="3"  width="18" height="5"  rx="2" fill="#CC0000"/>
+                <rect x="0" y="36" width="18" height="5"  rx="2" fill="#CC0000"/>
+                <!-- rear wing end plates -->
+                <rect x="0" y="3"  width="3" height="38" rx="1" fill="#aa0000"/>
+
+                <!-- === REAR DIFFUSER / body tail === -->
+                <path d="M18,10 L14,22 L18,34 Z" fill="#880000"/>
+
+                <!-- === MAIN BODY — long tapered monocoque === -->
+                <path d="M18,8 Q30,4 60,5 Q82,6 95,22 Q82,38 60,39 Q30,40 18,36 Q14,29 13,22 Q14,15 18,8 Z"
+                      fill="url(#bodyGrad)"/>
+
+                <!-- === SIDEPODS (bulges either side of cockpit) === -->
+                <ellipse cx="46" cy="11" rx="14" ry="5" fill="#aa0000" opacity="0.85"/>
+                <ellipse cx="46" cy="33" rx="14" ry="5" fill="#aa0000" opacity="0.85"/>
+
+                <!-- === COCKPIT / helmet === -->
+                <ellipse cx="52" cy="22" rx="11" ry="8" fill="url(#cockpitGrad)"/>
+                <ellipse cx="52" cy="22" rx="8"  ry="5.5" fill="#0d1b2a" opacity="0.9"/>
+                <!-- visor shine -->
+                <ellipse cx="50" cy="20" rx="4" ry="2.5" fill="rgba(100,180,255,0.25)"/>
+
+                <!-- === NOSE CONE (tapers to a point, right) === -->
+                <path d="M82,18 Q92,19 100,22 Q92,25 82,26 Q86,24 86,22 Q86,20 82,18 Z" fill="#CC0000"/>
+                <path d="M90,20.5 Q96,21.5 100,22 Q96,22.5 90,23.5 Z" fill="#ff3333" opacity="0.6"/>
+
+                <!-- === FRONT WING (right side) === -->
+                <rect x="78" y="6"  width="14" height="4" rx="2" fill="#CC0000"/>
+                <rect x="78" y="34" width="14" height="4" rx="2" fill="#CC0000"/>
+                <!-- front wing endplates -->
+                <rect x="90" y="6"  width="3" height="32" rx="1" fill="#aa0000"/>
+
+                <!-- === WHEELS — top-down look like flat ovals === -->
+                <!-- rear left -->
+                <ellipse cx="22" cy="9"  rx="7" ry="4" fill="#1a1a1a"/>
+                <ellipse cx="22" cy="9"  rx="4" ry="2.5" fill="#333"/>
+                <!-- rear right -->
+                <ellipse cx="22" cy="35" rx="7" ry="4" fill="#1a1a1a"/>
+                <ellipse cx="22" cy="35" rx="4" ry="2.5" fill="#333"/>
+                <!-- front left -->
+                <ellipse cx="78" cy="9"  rx="7" ry="4" fill="#1a1a1a"/>
+                <ellipse cx="78" cy="9"  rx="4" ry="2.5" fill="#333"/>
+                <!-- front right -->
+                <ellipse cx="78" cy="35" rx="7" ry="4" fill="#1a1a1a"/>
+                <ellipse cx="78" cy="35" rx="4" ry="2.5" fill="#333"/>
+
+                <!-- suspension arms -->
+                <line x1="29" y1="9"  x2="40" y2="13" stroke="#666" stroke-width="1.2"/>
+                <line x1="29" y1="35" x2="40" y2="31" stroke="#666" stroke-width="1.2"/>
+                <line x1="71" y1="9"  x2="62" y2="14" stroke="#666" stroke-width="1.2"/>
+                <line x1="71" y1="35" x2="62" y2="30" stroke="#666" stroke-width="1.2"/>
+
+                <!-- === HALO (safety arch) === -->
+                <path d="M44,19 Q52,15 60,19" fill="none" stroke="#c8a400" stroke-width="2" stroke-linecap="round"/>
+                <path d="M44,25 Q52,29 60,25" fill="none" stroke="#c8a400" stroke-width="2" stroke-linecap="round"/>
+                <line x1="52" y1="15" x2="52" y2="29" stroke="#c8a400" stroke-width="1.8"/>
+
+                <!-- number plate highlight -->
+                <rect x="34" y="19" width="14" height="6" rx="2" fill="rgba(255,255,255,0.07)"/>
+              </svg>
+            </div>
+          </div>
+          <div class="f1-controls">
+            <button class="f1-play-btn" id="f1PlayBtn" onclick="toggleF1Audio()">&#9654;</button>
+            <span class="f1-time" id="f1Time">0:00 / 0:00</span>
+            <div class="f1-vol-wrap">
+              <span class="f1-vol-icon">&#128266;</span>
+              <input type="range" class="f1-vol-slider" id="f1Vol" min="0" max="1" step="0.05" value="1">
+            </div>
+          </div>
+          <div class="f1-rpm-row">
+            <span class="f1-rpm-label">RPM</span>
+            <div class="f1-rpm-bars">
+              <div class="rpm-bar" style="height:8px"></div>
+              <div class="rpm-bar" style="height:14px"></div>
+              <div class="rpm-bar" style="height:10px"></div>
+              <div class="rpm-bar" style="height:18px"></div>
+              <div class="rpm-bar" style="height:12px"></div>
+              <div class="rpm-bar" style="height:16px"></div>
+              <div class="rpm-bar" style="height:9px"></div>
+              <div class="rpm-bar" style="height:13px"></div>
+            </div>
+          </div>
+        </div>
+
+        <a href="https://www.formula1.com" target="_blank" class="btn-primary" style="margin-top:20px; display:inline-flex;">
+          Official F1 Site &#8594;
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── VIDEO ── -->
+<section id="experience" style="padding-top:0">
+  <div class="reveal">
+    <div class="section-title"><span>Red Bull</span> Experience</div>
+    <div class="section-divider"></div>
+    <div class="video-wrapper">
+      <video id="f1Video" muted playsinline>
+        <source src="redbull-merch.mp4" type="video/mp4">
+      </video>
+      <div class="video-overlay">
+        <div class="video-label">Red Bull Racing — Merch Collection 2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STORE ── -->
+<section id="store">
+  <div class="reveal">
+    <div class="section-title">F1 <span>Store</span></div>
+    <div class="section-divider"></div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterProducts('all', this)">All</button>
+      <button class="filter-btn" onclick="filterProducts('ferrari', this)">Ferrari</button>
+      <button class="filter-btn" onclick="filterProducts('mercedes', this)">Mercedes</button>
+      <button class="filter-btn" onclick="filterProducts('redbull', this)">Red Bull</button>
+      <button class="filter-btn" onclick="filterProducts('diecast', this)">🏎 Diecast</button>
+      <button class="filter-btn" onclick="filterProducts('tech', this)">💻 Tech</button>
+      <button class="filter-btn" onclick="filterProducts('lifestyle', this)">☕ Lifestyle</button>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<!-- ── SIDE CART ── -->
+<div id="sideCart">
+  <div class="cart-header">
+    <h2>🛒 Your Cart</h2>
+    <div id="closeCart" onclick="toggleCart()">✕</div>
+  </div>
+  <ul id="cartItems"></ul>
+  <div class="cart-footer">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-value">₹<span id="total">0</span></span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<!-- ── ORDER TRACKER ── -->
+<section style="padding-top:0">
+  <div class="reveal">
+    <div class="section-title">Track Your <span>Order</span></div>
+    <div class="section-divider"></div>
+    <div id="orderTracker">
+      <div class="tracker-title">🏁 Enter your order ID</div>
+      <div class="tracker-input-row">
+        <input type="text" class="tracker-input" id="trackInput" placeholder="e.g. F1-2025-00124">
+        <button class="tracker-btn" onclick="trackOrder()">Track →</button>
+      </div>
+      <div class="tracker-steps" id="trackerSteps">
+        <div class="tracker-step done"><div class="step-circle">✓</div><div class="step-label">Placed</div></div>
+        <div class="tracker-step done"><div class="step-circle">✓</div><div class="step-label">Confirmed</div></div>
+        <div class="tracker-step active"><div class="step-circle">📦</div><div class="step-label">Packed</div></div>
+        <div class="tracker-step"><div class="step-circle">🚚</div><div class="step-label">Shipped</div></div>
+        <div class="tracker-step"><div class="step-circle">🏠</div><div class="step-label">Delivered</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── NEWSLETTER ── -->
+<div class="newsletter-section reveal">
+  <h2>Stay on the <span>Grid</span></h2>
+  <p>Get exclusive early access to limited drops, race weekend deals, and F1 news straight to your inbox.</p>
+  <div class="newsletter-row">
+    <input type="email" class="newsletter-input" id="nlEmail" placeholder="your@email.com">
+    <button class="btn-primary" style="white-space:nowrap;" onclick="subscribeNewsletter()">Subscribe →</button>
+  </div>
+</div>
+
+<!-- ── BACK TO TOP + THEME TOGGLE ── -->
+<button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+<button id="themeToggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+
+<footer>
+  <p>© 2025 <span>F1 Merch Store</span> · All rights reserved · Not affiliated with Formula One Group</p>
+  <p style="margin-top:8px;font-size:0.7rem;">Built with ❤️ for F1 fans worldwide 🏁</p>
+</footer>
+
+<script>
+  // ── Custom cursor
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cur.style.left  = e.clientX + 'px';
+    cur.style.top   = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    }, 60);
+  });
+
+  // ── Products data
+  const products = [
+    // ── Apparel
+    { id: 1,  name: 'Ferrari Cap',              team: 'Ferrari',    price: 999,   img: 'ferrari-cap.jpg',        badge: 'Bestseller', filter: 'ferrari'   },
+    { id: 2,  name: 'Mercedes T-Shirt',         team: 'Mercedes',   price: 1499,  img: 'merc-shirt.jpg',         badge: '',           filter: 'mercedes'  },
+    { id: 3,  name: 'RedBull Hoodie',           team: 'Red Bull',   price: 2499,  img: 'rb-hoodie.jpg',          badge: 'New',        filter: 'redbull'   },
+    { id: 4,  name: 'Ferrari Jacket',           team: 'Ferrari',    price: 3999,  img: 'ferrari-jacket.jpg',     badge: 'Limited',    filter: 'ferrari'   },
+    { id: 5,  name: 'Mercedes Cap',             team: 'Mercedes',   price: 899,   img: 'merc-cap.jpg',           badge: '',           filter: 'mercedes'  },
+    { id: 6,  name: 'RedBull T-Shirt',          team: 'Red Bull',   price: 1299,  img: 'rb-tshirt.jpg',          badge: '',           filter: 'redbull'   },
+    // ── Diecast
+    { id: 7,  name: 'Ferrari SF-24 1:18',       team: 'Diecast',    price: 8999,  img: 'diecast-ferrari.jpg',    badge: 'Limited',    filter: 'diecast'   },
+    { id: 8,  name: 'Red Bull RB20 1:18',       team: 'Diecast',    price: 9499,  img: 'diecast-redbull.jpg',    badge: 'New',        filter: 'diecast'   },
+    { id: 9,  name: 'Mercedes W15 1:18',        team: 'Diecast',    price: 8499,  img: 'diecast-mercedes.jpg',   badge: '',           filter: 'diecast'   },
+    // ── Tech
+    { id: 10, name: 'Monaco Circuit Mousepad',  team: 'Tech',       price: 1199,  img: 'mousepad-monaco.jpg',    badge: 'Bestseller', filter: 'tech'      },
+    { id: 11, name: 'Silverstone Mousepad',     team: 'Tech',       price: 1199,  img: 'mousepad-silverstone.jpg',badge: '',          filter: 'tech'      },
+    { id: 12, name: 'Ferrari Phone Case',       team: 'Tech',       price: 699,   img: 'phonecase-ferrari.jpg',  badge: '',           filter: 'tech'      },
+    { id: 13, name: 'Red Bull Phone Case',      team: 'Tech',       price: 699,   img: 'phonecase-redbull.jpg',  badge: 'New',        filter: 'tech'      },
+    // ── Lifestyle
+    { id: 14, name: 'Ferrari Team Mug',         team: 'Lifestyle',  price: 599,   img: 'mug-ferrari.jpg',        badge: '',           filter: 'lifestyle' },
+    { id: 15, name: 'Red Bull Water Bottle',    team: 'Lifestyle',  price: 1299,  img: 'bottle-redbull.jpg',     badge: 'New',        filter: 'lifestyle' },
+  ];
+
+  let currentFilter = 'all';
+
+  function renderProducts(filter) {
+    const grid = document.getElementById('productsGrid');
+    const filtered = filter === 'all' ? products : products.filter(p => p.filter === filter);
+    const placeholderBg = {
+      ferrari: '1a0000/CC0000', mercedes: '001a1a/00b4b4',
+      redbull: '00001a/1e3a8a', diecast: '0d0d0d/888888',
+      tech: '0a0a1a/4444cc',    lifestyle: '0d0a00/cc8800'
+    };
+    grid.innerHTML = filtered.map(p => `
+      <div class="card" data-filter="${p.filter}">
+        ${p.badge ? `<div class="card-badge">${p.badge}</div>` : ''}
+        <button class="card-wish-btn ${wishlist[p.name] ? 'active' : ''}"
+          onclick="toggleWishItem('${p.name}',${p.price},event)"
+          title="Add to Wishlist">${wishlist[p.name] ? '♥' : '♡'}</button>
+        <div class="card-img-wrap">
+          <img src="${p.img}" alt="${p.name}" onerror="this.src='https://placehold.co/400x400/${placeholderBg[p.filter] || '1c1c1c/666'}?text=${encodeURIComponent(p.name)}'">
+        </div>
+        <div class="card-info">
+          <div class="card-team">${p.team}</div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-footer">
+            <div class="card-price">₹${p.price.toLocaleString('en-IN')}</div>
+            <button class="add-btn" onclick="addToCart('${p.name}', ${p.price})">+ Add</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterProducts(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts(filter);
+  }
+
+  // ── Cart logic
+  let cart = {};
+  let wishlist = {};
+
+  renderProducts('all');
+
+  function addToCart(name, price) {
+    cart[name] = cart[name]
+      ? { ...cart[name], qty: cart[name].qty + 1 }
+      : { price, qty: 1 };
+    updateCart();
+    showToast(`✓  ${name} added to cart`);
+    const badge = document.getElementById('cartBadge');
+    badge.classList.remove('bump');
+    void badge.offsetWidth;
+    badge.classList.add('bump');
+  }
+
+  function changeQty(name, delta) {
+    if (!cart[name]) return;
+    cart[name].qty += delta;
+    if (cart[name].qty <= 0) delete cart[name];
+    updateCart();
+  }
+
+  function removeItem(name) {
+    delete cart[name];
+    updateCart();
+  }
+
+  function updateCart() {
+    const list = document.getElementById('cartItems');
+    const keys = Object.keys(cart);
+    let total = 0, count = 0;
+
+    if (keys.length === 0) {
+      list.innerHTML = `
+        <div class="cart-empty">
+          <div class="icon">🏁</div>
+          Your cart is empty.<br>Start shopping!
+        </div>`;
+    } else {
+      list.innerHTML = keys.map(name => {
+        const { price, qty } = cart[name];
+        total += price * qty;
+        count += qty;
+        return `
+          <li class="cart-item">
+            <div class="cart-item-name">${name}</div>
+            <div class="cart-item-row">
+              <div class="qty-controls">
+                <button class="qty-btn" onclick="changeQty('${name}',-1)">−</button>
+                <span class="qty-num">${qty}</span>
+                <button class="qty-btn" onclick="changeQty('${name}',1)">+</button>
+              </div>
+              <span class="item-price">₹${(price * qty).toLocaleString('en-IN')}</span>
+            </div>
+            <button class="remove-btn" onclick="removeItem('${name}')">✕ Remove</button>
+          </li>`;
+      }).join('');
+    }
+
+    document.getElementById('total').textContent = total.toLocaleString('en-IN');
+    document.getElementById('cartBadge').textContent = count;
+  }
+
+  // Initial empty state
+  updateCart();
+
+  // ── Cart panel
+  function toggleCart() {
+    const panel = document.getElementById('sideCart');
+    const ov    = document.getElementById('overlay');
+    panel.classList.toggle('open');
+    ov.classList.toggle('show');
+  }
+
+  // ── Checkout
+  function checkout() {
+    if (Object.keys(cart).length === 0) {
+      showToast('Your cart is empty!');
+      return;
+    }
+    showToast('🏆 Order placed! Thank you for shopping.');
+    cart = {};
+    updateCart();
+    toggleCart();
+  }
+
+  // ── Toast
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── Video autoplay + hover
+  const video = document.getElementById('f1Video');
+  window.addEventListener('load', () => video.play().catch(() => {}));
+  let firstPlay = true;
+  video.addEventListener('ended', () => { firstPlay = false; });
+  video.addEventListener('mouseenter', () => { if (!firstPlay) video.play(); });
+  video.addEventListener('mouseleave', () => { if (!firstPlay) video.pause(); });
+
+  // ── Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => io.observe(el));
+
+  // ── F1 Custom Audio Player (rAF-driven, butter-smooth)
+  (function () {
+    const audio     = document.getElementById('f1Audio');
+    const player    = document.getElementById('f1Player');
+    const playBtn   = document.getElementById('f1PlayBtn');
+    const fill      = document.getElementById('f1Fill');
+    const trail     = document.getElementById('f1Trail');
+    const carWrap   = document.getElementById('f1CarWrap');
+    const smokeEl   = document.getElementById('f1Exhaust');
+    const timeEl    = document.getElementById('f1Time');
+    const trackWrap = document.getElementById('f1TrackWrap');
+    const volSlider = document.getElementById('f1Vol');
+
+    // car SVG is 100×44 viewBox rendered at 38px wide → ~17px tall
+    const CAR_W = 38;
+    const PADDING = 10;  // gap from track edges
+    let rafId = null;
+
+    function fmt(s) {
+      if (!isFinite(s)) return '0:00';
+      const m = Math.floor(s / 60), ss = Math.floor(s % 60);
+      return m + ':' + String(ss).padStart(2, '0');
+    }
+
+    /* ── rAF loop: runs every frame while playing ── */
+    function rafLoop() {
+      renderFrame();
+      rafId = requestAnimationFrame(rafLoop);
+    }
+
+    function renderFrame() {
+      if (!audio.duration) return;
+      const pct    = audio.currentTime / audio.duration;
+      const trackW = trackWrap.clientWidth;
+      const travel = trackW - CAR_W - PADDING * 2;   // usable range
+      const xPos   = PADDING + pct * travel;          // px from left
+
+      // GPU-composited transform — zero layout thrashing
+      carWrap.style.transform  = `translate(${xPos}px, -50%)`;
+      trail.style.left         = Math.max(0, xPos - 60) + 'px';
+      trail.style.width        = Math.min(60, xPos) + 'px';
+      smokeEl.style.left       = Math.max(0, xPos - 16) + 'px';
+      fill.style.width         = (pct * 100) + '%';
+      timeEl.textContent       = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+    }
+
+    /* ── play / pause ── */
+    window.toggleF1Audio = function () {
+      if (audio.paused) {
+        audio.play();
+        playBtn.textContent = '⏸';
+        player.classList.add('playing');
+        rafId = requestAnimationFrame(rafLoop);
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶';
+        player.classList.remove('playing');
+        cancelAnimationFrame(rafId);
+      }
+    };
+
+    audio.addEventListener('ended', function () {
+      playBtn.textContent = '▶';
+      player.classList.remove('playing');
+      cancelAnimationFrame(rafId);
+      renderFrame(); // snap to end
+    });
+
+    audio.addEventListener('loadedmetadata', renderFrame);
+
+    /* ── scrub on click ── */
+    let scrubbing = false;
+    function doScrub(e) {
+      if (!audio.duration) return;
+      const rect = trackWrap.getBoundingClientRect();
+      const pct  = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = pct * audio.duration;
+      renderFrame();
+    }
+    trackWrap.addEventListener('mousedown', e => { scrubbing = true; doScrub(e); });
+    window.addEventListener('mousemove',    e => { if (scrubbing) doScrub(e); });
+    window.addEventListener('mouseup',      ()  => { scrubbing = false; });
+
+    /* ── volume ── */
+    volSlider.addEventListener('input', function () { audio.volume = this.value; });
+  })();
+
+  // ════════════════════════════════════════════════════
+  // WISHLIST
+  // ════════════════════════════════════════════════════
+
+  function toggleWishItem(name, price, e) {
+    if (e) e.stopPropagation();
+    if (wishlist[name]) {
+      delete wishlist[name];
+      showToast('💔 Removed from wishlist');
+    } else {
+      wishlist[name] = price;
+      showToast('♥ Added to wishlist!');
+    }
+    updateWishlist();
+    renderProducts(currentFilter); // refresh hearts on cards
+  }
+
+  function updateWishlist() {
+    const list = document.getElementById('wishlistItems');
+    const keys = Object.keys(wishlist);
+    document.getElementById('wishlistCount').textContent = keys.length;
+    if (keys.length === 0) {
+      list.innerHTML = '<div class="cart-empty"><div class="icon">♡</div>Your wishlist is empty.</div>';
+      return;
+    }
+    list.innerHTML = keys.map(name => `
+      <li class="wishlist-item">
+        <div class="wishlist-item-info">
+          <div class="wishlist-item-name">${name}</div>
+          <div class="wishlist-item-price">₹${wishlist[name].toLocaleString('en-IN')}</div>
+        </div>
+        <button class="wish-add-btn" onclick="addToCart('${name}',${wishlist[name]})">+ Cart</button>
+        <button class="wish-remove-btn" onclick="toggleWishItem('${name}',${wishlist[name]})">✕</button>
+      </li>`).join('');
+  }
+
+  function toggleWishlist() {
+    document.getElementById('wishlistPanel').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+  updateWishlist();
+
+  // ════════════════════════════════════════════════════
+  // SEARCH
+  // ════════════════════════════════════════════════════
+  function toggleSearch() {
+    const bar = document.getElementById('searchBar');
+    bar.classList.toggle('open');
+    if (bar.classList.contains('open')) {
+      setTimeout(() => document.getElementById('searchInput').focus(), 300);
+    } else {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').innerHTML = '';
+    }
+  }
+
+  function liveSearch(q) {
+    const box = document.getElementById('searchResults');
+    if (!q.trim()) { box.innerHTML = ''; return; }
+    const hits = products.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || p.team.toLowerCase().includes(q.toLowerCase()));
+    if (hits.length === 0) { box.innerHTML = '<div style="color:var(--muted);font-family:Barlow Condensed,sans-serif;font-size:0.85rem;">No products found.</div>'; return; }
+    box.innerHTML = hits.map(p => `
+      <div class="search-result-item" onclick="addToCart('${p.name}',${p.price});showToast('✓ ${p.name} added!')">
+        <span style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">${p.name}</span>
+        <span style="color:var(--muted);font-size:0.78rem;">${p.team}</span>
+        <span class="sri-price">₹${p.price.toLocaleString('en-IN')}</span>
+      </div>`).join('');
+  }
+
+  // close search on Escape
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('searchBar').classList.remove('open'); closeAuth(); } });
+
+  // ════════════════════════════════════════════════════
+  // AUTH MODAL
+  // ════════════════════════════════════════════════════
+  let currentUser = null;
+
+  function openAuth(tab) {
+    document.getElementById('authOverlay').classList.add('open');
+    switchTab(tab || 'login');
+  }
+  function closeAuth() { document.getElementById('authOverlay').classList.remove('open'); }
+  document.getElementById('authOverlay').addEventListener('click', e => { if (e.target.id === 'authOverlay') closeAuth(); });
+
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+    document.getElementById('loginPanel').classList.toggle('active', tab === 'login');
+    document.getElementById('registerPanel').classList.toggle('active', tab === 'register');
+  }
+
+  function selectTeam(el) {
+    document.querySelectorAll('.team-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('regTeam').value = el.textContent;
+  }
+
+  function showErr(id, show) {
+    const el = document.getElementById(id);
+    el.classList.toggle('show', show);
+    const input = el.previousElementSibling;
+    if (input && input.tagName === 'INPUT') input.classList.toggle('error', show);
+    return show;
+  }
+
+  function doLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPass').value;
+    let err = false;
+    err = showErr('loginEmailErr', !email.includes('@')) || err;
+    err = showErr('loginPassErr',  pass.length < 6) || err;
+    if (err) return;
+    currentUser = { name: email.split('@')[0], email };
+    updateLoginState();
+    closeAuth();
+    showToast('✓ Welcome back, ' + currentUser.name + '!');
+  }
+
+  function doRegister() {
+    const first   = document.getElementById('regFirst').value.trim();
+    const last    = document.getElementById('regLast').value.trim();
+    const email   = document.getElementById('regEmail').value.trim();
+    const phone   = document.getElementById('regPhone').value.trim();
+    const pass    = document.getElementById('regPass').value;
+    const confirm = document.getElementById('regPassConfirm').value;
+    let err = false;
+    err = showErr('regFirstErr',       !first) || err;
+    err = showErr('regLastErr',        !last) || err;
+    err = showErr('regEmailErr',       !email.includes('@')) || err;
+    err = showErr('regPhoneErr',       phone.length < 6) || err;
+    err = showErr('regPassErr',        pass.length < 6) || err;
+    err = showErr('regPassConfirmErr', pass !== confirm) || err;
+    if (err) return;
+    currentUser = { name: first, email };
+    updateLoginState();
+    closeAuth();
+    showToast('🏁 Account created! Welcome to the grid, ' + first + '!');
+  }
+
+  function updateLoginState() {
+    const btn = document.getElementById('loginBtn');
+    if (currentUser) {
+      btn.textContent = '👤 ' + currentUser.name;
+      btn.classList.add('logged-in');
+      btn.onclick = () => { if(confirm('Log out?')) { currentUser=null; updateLoginState(); } };
+    } else {
+      btn.textContent = '👤 Login';
+      btn.classList.remove('logged-in');
+      btn.onclick = () => openAuth('login');
+    }
+  }
+
+  // ════════════════════════════════════════════════════
+  // ORDER TRACKER
+  // ════════════════════════════════════════════════════
+  function trackOrder() {
+    const val = document.getElementById('trackInput').value.trim();
+    if (!val) { showToast('Please enter an order ID'); return; }
+    document.getElementById('trackerSteps').classList.add('show');
+    showToast('📦 Order ' + val + ' — currently being packed!');
+  }
+
+  // ════════════════════════════════════════════════════
+  // NEWSLETTER
+  // ════════════════════════════════════════════════════
+  function subscribeNewsletter() {
+    const email = document.getElementById('nlEmail').value.trim();
+    if (!email.includes('@')) { showToast('Please enter a valid email.'); return; }
+    document.getElementById('nlEmail').value = '';
+    showToast('🏁 Subscribed! Welcome to the grid.');
+  }
+
+  // ════════════════════════════════════════════════════
+  // THEME TOGGLE
+  // ════════════════════════════════════════════════════
+  function toggleTheme() {
+    document.body.classList.toggle('light');
+    document.getElementById('themeToggle').textContent = document.body.classList.contains('light') ? '🌑' : '🌙';
+  }
+
+  // ════════════════════════════════════════════════════
+  // BACK TO TOP
+  // ════════════════════════════════════════════════════
+  window.addEventListener('scroll', () => {
+    document.getElementById('backToTop').classList.toggle('show', window.scrollY > 400);
+  });
+</script>
+</body>
+</html>
